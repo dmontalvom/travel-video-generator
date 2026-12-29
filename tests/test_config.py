@@ -1,0 +1,99 @@
+"""Pruebas de config.py y add_route.py. Todos los datos son inventados."""
+import json
+from pathlib import Path
+
+import pytest
+
+import config
+from add_route import add_route_to
+from gps import DataError
+
+EXAMPLE = Path(__file__).parent.parent / "examples" / "example_routes.json"
+
+
+@pytest.fixture
+def cfg():
+    return {
+        "year": 2030, "title": "Título", "subtitle": "Subtítulo", "closing": "Fin", "summary": [["1", "viaje"]],
+        "trips": [{"label": "VIAJE 1", "name": "Inventado", "date": "Marzo", "km": 100,
+                    "start": "03-01T00:00", "end": "03-02T00:00", "width": 5, "seconds": 5,
+                    "legs": [["car", "03-01T08:00", "03-01T09:00"]], "stops": {"Lima": "R", "Ica": "L"}}],
+    }
+
+
+def test_published_example_is_valid():
+    config.read(str(EXAMPLE))
+
+
+def test_correct_config_has_no_errors(cfg):
+    assert config.validate(cfg) == []
+
+
+@pytest.mark.parametrize("field, value, message", [
+    ("start", "2030-03-01", "MM-DDTHH:MM"),
+    ("end", "02-01T00:00", "posterior"),
+    ("km", "cien", "tipo de dato"),
+    ("width", 0, "mayor que 0"),
+    ("seconds", 1.5, "mayor que 1.6"),
+    ("legs", [], "al menos un tramo"),
+    ("legs", [["barco", "Lima", "Ica"]], "transporte 'barco'"),
+    ("legs", [["plane", "Lima", "Atlantis"]], "'Atlantis' no está"),
+    ("legs", [["plane", "03-01T08:00", "03-01T09:00"]], "entre ciudades"),
+    ("legs", [["car", "03-01T09:00", "03-01T08:00"]], "no es posterior"),
+    ("legs", [["car", "03-01T08:00", "Lima"]], "dos ciudades o dos horas"),
+    ("stops", {"Lima": "X"}, "lado 'X'"),
+    ("stops", {"Santiago": "R"}, "fuera del mapa"),
+    ("route", [["ayer", -12, -77]], "hora ISO"),
+])
+def test_explains_each_error(cfg, field, value, message):
+    cfg["trips"][0][field] = value
+    errors = config.validate(cfg)
+    assert any(message in e for e in errors), errors
+    assert all("Inventado" in e for e in errors)
+
+
+def test_width_is_optional(cfg):
+    del cfg["trips"][0]["width"]
+    assert config.validate(cfg) == []
+
+
+@pytest.mark.parametrize("icons, valid", [
+    ({}, True), ({"car": "a.png"}, True), ({"car": "a.png", "plane": "b.png"}, True),
+    ({"boat": "a.png"}, False), ({"car": 1}, False), ("a.png", False),
+])
+def test_icons(cfg, icons, valid):
+    cfg["icons"] = icons
+    assert (config.validate(cfg) == []) == valid
+
+
+def test_shows_all_errors_together(cfg):
+    del cfg["title"]
+    assert len(config.validate(cfg)) == 1
+    cfg["title"] = "Título"
+    cfg["trips"][0].update(width=-1, start="mal")
+    assert len(config.validate(cfg)) == 2
+
+
+def test_tells_timeline_from_config(tmp_path):
+    path = tmp_path / "Rutas.json"
+    path.write_text('{"semanticSegments": []}', encoding="utf-8")
+    with pytest.raises(DataError, match="es la Cronología"):
+        config.read(str(path))
+
+
+def test_save_and_read_round_trip(cfg, tmp_path):
+    path = str(tmp_path / "v.json")
+    config.save(cfg, path)
+    assert config.read(path) == cfg
+
+
+def test_add_route(cfg, tmp_path):
+    path, timeline = str(tmp_path / "v.json"), tmp_path / "Rutas.json"
+    config.save(cfg, path)
+    timeline.write_text(json.dumps({"semanticSegments": [
+        {"startTime": "2030-03-01T08:00:00.000-05:00", "endTime": "2030-03-01T09:00:00.000-05:00",
+         "timelinePath": [{"point": "-12.0°, -77.0°", "time": "2030-03-01T08:00:00.000-05:00"},
+                          {"point": "-12.2°, -76.9°", "time": "2030-03-01T08:30:00.000-05:00"}]}]}), encoding="utf-8")
+    add_route_to(path, str(timeline))
+    assert config.read(path)["trips"][0]["route"] == [
+        ["2030-03-01T08:00:00-05:00", -12.0, -77.0], ["2030-03-01T08:30:00-05:00", -12.2, -76.9]]

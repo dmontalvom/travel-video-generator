@@ -1,0 +1,26 @@
+# Datos personales: nunca se publican
+/data/*
+!/data/.gitkeep
+/videos/*
+!/videos/.gitkeep
+/temp/
+*.json
+!/examples/example_routes.json
+viajes_*.py
+*.mp4
+preview.png
+
+# Íconos propios: solo se publican los elegidos
+/icons/*
+!/icons/plane.png
+
+# Generados y entorno
+/cache/
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.vscode/
+.idea/
+.claude/settings.local.json
+/.github/modernize/
