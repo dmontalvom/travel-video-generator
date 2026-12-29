@@ -85,6 +85,8 @@ The transport of a leg is `car`, `train`, `plane` or `helicopter`:
 - **Between two times** (`["car", "01-04T12:56", "01-04T14:39"]`): follows the GPS route. Only for car and train.
 - **Between two places** (`["plane", "Lima", "Cusco"]`): draws an arc. It needs no GPS.
 
+Planes depart from and arrive at the airport of each city, listed in `airports.py`. The leg right before or after a flight is joined to that airport, also when it belongs to another trip less than 24 hours away. A city without an airport in the list uses its center; to choose the exact point, add the place to `places`.
+
 If no leg of a trip has data, its stops are joined with lines, in the order in which they are written. Places come from `cities.py` or from `places`.
 
 Without `width`, the framing is automatic, and a trip that fits in 50 km is shown up close.
@@ -124,6 +126,6 @@ Your Timeline reveals where you live, where you work and what your routines are.
 
 ## Credits and license
 
-Map: [Natural Earth](https://www.naturalearthdata.com), public domain. Some of the cities: [GeoNames](https://www.geonames.org), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Some places in the example: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+Map: [Natural Earth](https://www.naturalearthdata.com), public domain. Airports: [OurAirports](https://ourairports.com/data/), public domain. Some of the cities: [GeoNames](https://www.geonames.org), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Some places in the example: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
 
 Code under the [MIT](LICENSE) license.

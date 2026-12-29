@@ -32,7 +32,7 @@
     "Basílica Catedral": [-12.0468, -77.0297],
     "Base Aérea Las Palmas": [-12.1607, -76.999],
     "Estadio Monumental": [-12.0556, -76.9353],
-    "Aeropuerto de Chiclayo": [-6.788, -79.8272],
+    "Aeropuerto de Chiclayo": [-6.7892, -79.8283],
     "Pampas de Pimentel": [-6.7967, -79.8701],
     "Santuario N. S. de la Paz": [-6.7906, -79.8693],
     "USAT": [-6.7606, -79.8633],
@@ -40,9 +40,9 @@
     "Catedral de Chiclayo": [-6.7717, -79.8376],
     "Santa Cruz de Succhabamba": [-6.6266, -78.9442],
     "Santuario Santo Toribio, Zaña": [-6.9189, -79.582],
-    "Aeropuerto del Cusco": [-13.5363, -71.9382],
+    "Aeropuerto del Cusco": [-13.5357, -71.9388],
     "Catedral del Cusco": [-13.5163, -71.9779],
-    "Aeropuerto de Pucallpa": [-8.3779, -74.5743],
+    "Aeropuerto de Pucallpa": [-8.3781, -74.5745],
     "Malecón Puerto Callao": [-8.3515, -74.5768],
     "Villa Deportiva Regional": [-8.4007, -74.5587]
   },
@@ -135,6 +135,7 @@
       "name": {"es": "Chiclayo y Pimentel", "en": "Chiclayo and Pimentel"},
       "start": "11-13T09:10",
       "end": "11-13T21:00",
+      "width": 0.12,
       "seconds": 8,
       "legs": [
         ["car", "Aeropuerto de Chiclayo", "Pampas de Pimentel"],

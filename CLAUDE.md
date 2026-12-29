@@ -30,6 +30,7 @@ Check visual changes with `--preview` at several seconds before exporting: a 67 
 | `gps.py` | Reads the Timeline, discards GPS jumps and splits the points by trip |
 | `add_route.py` | Copies the GPS points of the Timeline into the JSON of the video |
 | `cities.py` | `(lat, lon)` coordinates of cities |
+| `airports.py` | `(lat, lon)` coordinates of the main airport of each city |
 | `labels/labels.<language>.json` | On-screen texts |
 | `themes/<name>.json` | Colors and font; whatever is missing comes from `classic` |
 | `data/*.json` | Videos of each person. Ignored by git |
@@ -41,6 +42,7 @@ The fields of the JSON are documented in the README. Not obvious there:
 
 - `config.read` returns the raw configuration, because `add_route.py` saves it again. Only `Video` calls `localize`.
 - Below `CLOSE_WIDTH` (2 degrees) the base map would look blurry: `basemap.load_details` redraws the area in sharp sheets, kept only while they are needed. The camera first arrives and then zooms in; when leaving, the other way around.
+- `flight_links` joins each flight with the legs around it: planes use the airport, and so does the city label in that trip. Trips more than `JOIN_HOURS` apart are not joined, so as not to make up a route from the airport.
 - The zoom is decided per trip, not per leg, to avoid a dizzying camera. A flight and a city tour go in separate trips.
 
 ## Timeline format
@@ -90,4 +92,4 @@ It is a proposal; confirm the scope before starting each stage.
 - No brand logos in the repository. Vehicles are drawn in `vehicles.py`.
 - Code, comments, messages, documentation and JSON fields in English. On-screen texts only in `labels/` or in the JSON of the video, in Spanish by default.
 - Keep the current visual style (`classic` theme) unless asked otherwise.
-- Keep the credits in the README: Natural Earth, GeoNames and OpenStreetMap.
+- Keep the credits in the README: Natural Earth, GeoNames, OurAirports and OpenStreetMap.

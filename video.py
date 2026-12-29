@@ -18,9 +18,10 @@ import numpy as np
 from scipy.ndimage import gaussian_filter1d
 
 import config
+from airports import AIRPORTS
 from basemap import LON0, PX, Y0, load_basemap, load_details, mercator, project
 from config import AIR_MODES, PAUSE_END, PAUSE_LEG, PAUSE_START, all_places, pauses
-from gps import DataError, epoch, from_route
+from gps import DataError, distance_km, epoch, from_route
 from localization import localize
 from theme import DEFAULT, load_theme, rgb
 from vehicles import draw_vehicle
@@ -34,6 +35,8 @@ OUTPUT = "videos"
 ZOOM_KM = 50                    # a trip that fits in this distance is shown up close
 MIN_WIDTH, MIN_ZOOM_WIDTH = 3, .03   # minimum visible degrees, without and with close-up
 CLOSE_WIDTH = 2                 # below this width, the map is redrawn in detail
+JOIN_HOURS = 24                 # a trip that starts sooner after a flight continues from its airport
+JOIN_KM = 50                    # maximum distance between an airport and the GPS route joined to it
 CLOSE_PAUSE = .8                # extra seconds at the end, before zooming out
 DETAIL_TIME = 2                 # seconds around a trip during which its detailed map is kept
 LABEL_OFFSETS = {"R": (38, 12, "l"), "L": (-38, 12, "r"), "T": (0, -30, "c"),
@@ -74,6 +77,28 @@ def auto_width(P):
     return max(MIN_ZOOM_WIDTH, needed / .55) if km < ZOOM_KM else max(MIN_WIDTH, needed / .7)
 
 
+def flight_links(cfg):
+    """How each trip connects with its flights: list of (airports, landing, takeoff).
+
+    'airports' are the cities that the trip replaces with their airport. 'landing' and 'takeoff' are
+    the places of the flight right before and right after the trip, or None.
+    """
+    trips, own = cfg["trips"], cfg.get("places", {})
+    moment = lambda text: dt.datetime.fromisoformat(f"{cfg['year']}-{text}")
+    near = [moment(b["start"]) - moment(a["end"]) <= dt.timedelta(hours=JOIN_HOURS)
+            for a, b in zip(trips, trips[1:])]
+    links = []
+    for i, v in enumerate(trips):
+        before = trips[i - 1]["legs"][-1] if i and near[i - 1] else None
+        after = trips[i + 1]["legs"][0] if i < len(near) and near[i] else None
+        landing = before[2] if before and before[0] == "plane" else None
+        takeoff = after[1] if after and after[0] == "plane" else None
+        cities = {place for kind, *ends in v["legs"] if kind == "plane" for place in ends}
+        cities |= {landing} & {v["legs"][0][1]} | {takeoff} & {v["legs"][-1][2]}
+        links.append(({c: AIRPORTS[c] for c in cities if c in AIRPORTS and c not in own}, landing, takeoff))
+    return links
+
+
 class Video:
     def __init__(self, cfg):
         self.cfg = localize(cfg)
@@ -81,30 +106,40 @@ class Video:
         self.places = all_places(cfg)
         self.trips = self.cfg["trips"]
         t = INTRO
-        for v in self.trips:
+        for v, link in zip(self.trips, flight_links(cfg)):
             v["t0"], v["t1"] = t, t + v["seconds"]
             t = v["t1"]
-            self._prepare(v, from_route(v.get("route", [])))
+            self._prepare(v, from_route(v.get("route", [])), *link)
         self.trips_end, self.total = t, t + OUTRO
         self.frames = int(self.total * FPS)
         self.camera = self._compute_camera()
         self.basemap = load_basemap(self.theme["map"])
         self.details = {}            # detailed maps of the trips close to the current frame
 
-    def _prepare(self, v, points):
+    def _prepare(self, v, points, airports, landing, takeoff):
         lines, warnings = [], []
-        for kind, a, b in v["legs"]:
-            if a in self.places:
-                P = curve(self.places[a], self.places[b], FLIGHT_ARC if kind in AIR_MODES else GROUND_ARC)
+        places = {**self.places, **airports}
+        # places of the flights right before and right after each leg
+        arrivals = [landing] + [b if kind == "plane" else None for kind, _, b in v["legs"]]
+        departures = [a if kind == "plane" else None for kind, a, _ in v["legs"][1:]] + [takeoff]
+        for (kind, a, b), arrival, departure in zip(v["legs"], arrivals, departures):
+            if a in places:
+                P = curve(places[a], places[b], FLIGHT_ARC if kind in AIR_MODES else GROUND_ARC)
             else:
                 ta, tb = epoch(self.cfg["year"], a) - 600, epoch(self.cfg["year"], b) + 600
-                P = np.array([project(p[1], p[2]) for p in points if ta <= p[0] <= tb])
+                route = [p[1:] for p in points if ta <= p[0] <= tb]
+                P = np.array([project(*p) for p in self._join_flights(route, arrival, departure)])
             if len(P) < 2:
                 warnings.append(f"Warning: no GPS points in {v['name']}: {a} - {b}")
                 continue
-            lines.append((kind, *resample(P, kind not in AIR_MODES)))
+            line, length = resample(P, smooth=a not in places)
+            if arrival:              # smoothing moves the ends slightly away from the airport
+                line[0] = P[0]
+            if departure:
+                line[-1] = P[-1]
+            lines.append((kind, line, length))
         if not lines:
-            lines, warnings = self._between_stops(v), []
+            lines, warnings = self._between_stops(v, places), []
         for warning in warnings:
             print(warning)
         everything = np.vstack([P for _, P, _ in lines])
@@ -125,7 +160,7 @@ class Video:
         at_start, passing = min(.2, v["width"] * .15), min(.09, v["width"] * .1)
         v["appears"] = {}
         for place in v["stops"]:
-            X = np.array(project(*self.places[place]))
+            X = np.array(project(*places[place]))
             when = v["t0"] + .25 if np.hypot(*(v["lines"][0][1][0] - X)) < at_start else None
             for _, P, a, b in v["lines"]:
                 if when is not None:
@@ -139,7 +174,16 @@ class Video:
                 continue
             v["appears"][place] = (X, when)
 
-    def _between_stops(self, v):
+    def _join_flights(self, route, arrival, departure):
+        """Extends a GPS route to the airports of the flights right before and after it."""
+        if len(route) < 2:
+            return route
+        spot = lambda place: {**self.places, **AIRPORTS, **self.cfg.get("places", {})}[place]
+        start = [spot(arrival)] if arrival and distance_km(spot(arrival), route[0]) < JOIN_KM else []
+        end = [spot(departure)] if departure and distance_km(spot(departure), route[-1]) < JOIN_KM else []
+        return start + route + end
+
+    def _between_stops(self, v, places):
         """Without GPS: joins the stops in the order in which they are written."""
         stops = list(v["stops"])
         if len(stops) < 2:
@@ -147,7 +191,7 @@ class Video:
                             "write the legs between places or set at least two stops.")
         print(f"Warning: {v['name']} has no GPS route; its stops are joined with lines.")
         kind = "train" if all(leg[0] == "train" for leg in v["legs"]) else "car"
-        return [(kind, *resample(curve(self.places[a], self.places[b], GROUND_ARC), False))
+        return [(kind, *resample(curve(places[a], places[b], GROUND_ARC), False))
                 for a, b in zip(stops, stops[1:])]
 
     @staticmethod
