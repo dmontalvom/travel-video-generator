@@ -21,7 +21,7 @@ import config
 from airports import AIRPORTS
 from basemap import LON0, PX, Y0, load_basemap, load_details, mercator, project
 from config import AIR_MODES, PAUSE_END, PAUSE_LEG, PAUSE_START, all_places, pauses
-from gps import DataError, distance_km, epoch, from_route
+from gps import DEFAULT_ZONE, DataError, distance_km, epoch, from_route
 from localization import localize
 from theme import DEFAULT, load_theme, rgb
 from vehicles import draw_vehicle
@@ -126,7 +126,8 @@ class Video:
             if a in places:
                 P = curve(places[a], places[b], FLIGHT_ARC if kind in AIR_MODES else GROUND_ARC)
             else:
-                ta, tb = epoch(self.cfg["year"], a) - 600, epoch(self.cfg["year"], b) + 600
+                year, zone = self.cfg["year"], self.cfg.get("timezone", DEFAULT_ZONE)
+                ta, tb = epoch(year, a, zone) - 600, epoch(year, b, zone) + 600
                 route = [p[1:] for p in points if ta <= p[0] <= tb]
                 P = np.array([project(*p) for p in self._join_flights(route, arrival, departure)])
             if len(P) < 2:

@@ -71,7 +71,7 @@ Coordinates are text: `"-12.05°, -77.04°"`. iPhone exports may have another st
 
 - `basemap.py`: limits `LON0`, `LON1`, `LAT_N`, `LAT_S` and highlighted country (`ADM0_A3 == "PER"`).
 - `video.py`: opening and closing framing in `_compute_camera`.
-- `gps.py`: fixed `UTC_OFFSET = "-05:00"`, without daylight saving time or zone changes.
+- `gps.py`: `America/Lima` is only the default of `timezone`. There is one zone per video: trips across zones are not handled.
 - `cities.py`: fixed catalog. `config.py` rejects places outside the map.
 
 ## Proposed roadmap
@@ -79,9 +79,9 @@ Coordinates are text: `"-12.05°, -77.04°"`. iPhone exports may have another st
 It is a proposal; confirm the scope before starting each stage.
 
 1. **Ready to share (done):** made-up example, tests, clear errors and license.
-2. **Configuration without code (in progress):** JSON with validation, languages, themes and own places are done. JSON is the only format for now (TOML was discarded). Still to decide: country, time zone and home city.
+2. **Configuration without code (done):** JSON with validation, languages, themes, own places and time zone are done. JSON is the only format for now (TOML was discarded). Moved to other stages: country (4) and home city (3).
 3. **Automatic detection:** a script, and a skill on top of it, that reads the Timeline and proposes trips for the person to review.
-4. **Other countries:** framing, highlighted country and time zones from the configuration.
+4. **Other countries:** framing, highlighted country and trips across time zones.
 5. **More options:** visual styles (flat, 3D, classic, futuristic), 16:9 and 1:1 formats, music, photos.
 6. **Interface:** command line or web. If web, process the JSON on each person's computer.
 

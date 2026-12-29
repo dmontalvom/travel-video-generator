@@ -9,16 +9,17 @@ import argparse
 import sys
 
 import config
-from gps import DataError, read_trips, to_route
+from gps import DEFAULT_ZONE, DataError, read_trips, to_route
 
 
 def add_route_to(config_path, timeline_path):
     cfg = config.read(config_path)
-    routes = read_trips(timeline_path, cfg["year"], cfg["trips"])
+    zone = cfg.get("timezone", DEFAULT_ZONE)
+    routes = read_trips(timeline_path, cfg["year"], cfg["trips"], zone)
     for i, (v, points) in enumerate(zip(cfg["trips"], routes), 1):
         v.pop("route", None)
         if points:
-            v["route"] = to_route(points)
+            v["route"] = to_route(points, zone)
         print(f"Trip {i}: {len(points)} points")
     config.save(cfg, config_path)
 

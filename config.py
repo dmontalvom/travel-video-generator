@@ -5,7 +5,7 @@ import os
 
 from basemap import LAT_N, LAT_S, LON0, LON1
 from cities import CITIES
-from gps import DataError, from_route
+from gps import DEFAULT_ZONE, DataError, from_route, load_zone
 from localization import DEFAULT as DEFAULT_LANGUAGE
 from localization import load_labels
 from theme import DEFAULT as DEFAULT_THEME
@@ -144,14 +144,15 @@ def validate(cfg):
         return ["The file must contain a JSON object"]
     errors = []
     complete = _fields(cfg, {"year": int, "trips": list}, "General", errors)
-    optional = _fields(cfg, {"language": str, "theme": str, "title": "text", "subtitle": "text", "closing": "text",
+    optional = _fields(cfg, {"language": str, "theme": str, "timezone": str, "title": "text", "subtitle": "text", "closing": "text",
                              "summary": list, "places": dict}, "General", errors, False)
     if not (complete and optional):
         return errors
     if not 1970 <= cfg["year"] <= 9999:
         return [f"General: 'year' is not valid: {cfg['year']}"]
     for load, name in ((load_labels, cfg.get("language", DEFAULT_LANGUAGE)),
-                       (load_theme, cfg.get("theme", DEFAULT_THEME))):
+                       (load_theme, cfg.get("theme", DEFAULT_THEME)),
+                       (load_zone, cfg.get("timezone", DEFAULT_ZONE))):
         try:
             load(name)
         except DataError as e:

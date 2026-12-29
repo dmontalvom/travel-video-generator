@@ -62,6 +62,7 @@ The example simulates the visit of Pope Leo XIV to Peru in November 2026. Dates 
 | `year`, `trips` | Year of the video and list of trips |
 | `language` | Optional: `es` (default) or `en` |
 | `theme` | Optional: name of a file in `themes/`; `classic` by default |
+| `timezone` | Optional: [IANA name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) of the zone in which you write the times, such as `America/Bogota`; `America/Lima` by default |
 | `title`, `subtitle`, `closing` | Optional: texts for the beginning and the end |
 | `summary` | Optional: up to 4 final figures, such as `["7", "viajes"]` |
 | `places` | Optional: your own places, such as `{"Home": [-12.05, -77.04]}` |
@@ -73,7 +74,7 @@ The example simulates the visit of Pope Leo XIV to Peru in November 2026. Dates 
 | `name` | Title of the trip |
 | `label`, `date` | Optional: by default, "TRIP 1 OF 7" and the dates between `start` and `end` |
 | `km` | Optional: distance to show |
-| `start`, `end` | Period of the trip, as `MM-DDTHH:MM` in Peru time |
+| `start`, `end` | Period of the trip, as `MM-DDTHH:MM` in the time of `timezone` |
 | `seconds` | Duration in the video |
 | `width` | Optional: visible degrees of longitude; less means closer |
 | `legs` | `[transport, departure, arrival]`; see below |

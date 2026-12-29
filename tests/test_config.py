@@ -75,6 +75,10 @@ def test_places_can_be_used_as_stops(cfg):
     ("language", "xx", "no labels for language 'xx'"),
     ("theme", "nope", "Theme 'nope' does not exist"),
     ("theme", "../classic", "does not exist"),
+    ("timezone", "Lima", "Time zone 'Lima' does not exist"),
+    ("timezone", "../Lima", "does not exist"),
+    ("timezone", "America", "does not exist"),
+    ("timezone", "", "does not exist"),
     ("places", {"Home": [-120, 0]}, "[latitude, longitude]"),
     ("title", {}, "wrong type"),
 ])
@@ -111,3 +115,16 @@ def test_add_route(cfg, tmp_path):
     add_route_to(path, str(timeline))
     assert config.read(path)["trips"][0]["route"] == [
         ["2030-03-01T08:00:00-05:00", -12.0, -77.0], ["2030-03-01T08:30:00-05:00", -12.2, -76.9]]
+
+
+def test_add_route_uses_the_time_zone(cfg, tmp_path):
+    # 07:30 UTC is 08:30 in Madrid and 02:30 in Lima, before the trip
+    cfg["timezone"] = "Europe/Madrid"
+    cfg["trips"][0]["start"] = "03-01T08:00"
+    video, timeline = tmp_path / "video.json", tmp_path / "timeline.json"
+    video.write_text(json.dumps(cfg), encoding="utf-8")
+    timeline.write_text(json.dumps({"semanticSegments": [{
+        "startTime": "2030-03-01T07:00:00Z", "endTime": "2030-03-01T09:00:00Z",
+        "timelinePath": [{"point": "-12.0°, -77.0°", "time": "2030-03-01T07:30:00Z"}]}]}), encoding="utf-8")
+    add_route_to(str(video), str(timeline))
+    assert config.read(str(video))["trips"][0]["route"] == [["2030-03-01T08:30:00+01:00", -12.0, -77.0]]

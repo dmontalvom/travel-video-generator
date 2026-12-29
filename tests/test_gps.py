@@ -41,6 +41,12 @@ def test_epoch_uses_peru_time():
     assert gps.epoch(1970, "01-01T00:00") == 5 * 3600
 
 
+def test_epoch_follows_daylight_saving_time():
+    # Madrid is UTC+1 in winter and UTC+2 in summer
+    assert gps.epoch(2030, "01-15T12:00", "Europe/Madrid") == gps.epoch(2030, "01-15T11:00", "UTC")
+    assert gps.epoch(2030, "07-15T12:00", "Europe/Madrid") == gps.epoch(2030, "07-15T10:00", "UTC")
+
+
 def test_distance_of_one_latitude_degree():
     assert gps.distance_km((0, 0), (1, 0)) == pytest.approx(111.2, abs=.1)
     assert gps.distance_km(LIMA, LIMA) == 0
