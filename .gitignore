@@ -1,4 +1,4 @@
-# Datos personales: nunca se publican
+# Personal data: never published
 /data/*
 !/data/.gitkeep
 /videos/*
@@ -6,15 +6,13 @@
 /temp/
 *.json
 !/examples/example_routes.json
+!/labels/labels.*.json
+!/themes/*.json
 viajes_*.py
 *.mp4
 preview.png
 
-# Íconos propios: solo se publican los elegidos
-/icons/*
-!/icons/plane.png
-
-# Generados y entorno
+# Generated files and environment
 /cache/
 .venv/
 venv/

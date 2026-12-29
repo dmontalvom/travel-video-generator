@@ -1,103 +1,95 @@
-# Viajes en ruta
+# Travel video generator
 
-Generador en Python de videos verticales (1080 × 1920, 30 fps) que animan los viajes de un año sobre un mapa. La entrada es la Cronología exportada de Google Maps y la salida es un MP4 sin audio.
+Python generator of vertical videos (1080 × 1920, 30 fps) that animate the trips of a year on a map. The input is a JSON per year, optionally with the GPS route from the Google Maps Timeline; the output is an MP4 without audio.
 
-
-## Comandos
+## Commands
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt               # además: FFmpeg y Cairo en el sistema
+pip install -r requirements.txt               # also: FFmpeg and Cairo on the system
 
-python video.py data/example.json --preview 15              # un cuadro (segundo 15) -> videos/preview.png
-python video.py data/example.json                          # video completo -> videos/example.mp4
-python add_route.py data/trips2026.json Rutas.json  # copia el GPS al JSON del video
+python video.py data/example.json --preview 15              # one frame (second 15) -> videos/preview.png
+python video.py data/example.json                           # full video -> videos/example.mp4
+python add_route.py data/trips2026.json Rutas.json          # copies the GPS points into the JSON
 
-pip install pytest && pytest                                # pruebas de gps.py, config.py y video.py
+pip install pytest && pytest
 ```
 
-Verifica los cambios visuales con `--preview` en varios segundos antes de exportar: un video de 67 s tarda alrededor de minuto y medio. Las pruebas automáticas cubren `gps.py`, `config.py` y el cálculo del encuadre, no el dibujo.
+Check visual changes with `--preview` at several seconds before exporting: a 67 s video takes about a minute and a half. The tests do not cover the drawing of frames. When refactoring, compare frames before and after.
 
-## Arquitectura
+## Architecture
 
-| Archivo | Responsabilidad |
+| File | Responsibility |
 | --- | --- |
-| `video.py` | Clase `Video`: prepara tramos, calcula la cámara, dibuja cada cuadro y lo envía a FFmpeg |
-| `gps.py` | Lee el JSON, descarta saltos de GPS y separa los puntos por viaje |
-| `basemap.py` | Descarga Natural Earth, dibuja el mapa base y lo guarda en `cache/` |
-| `style.py` | Colores, fuente y aspecto de los íconos |
-| `cities.py` | Coordenadas `(lat, lon)` de los lugares rotulados |
-| `config.py` | Lee, valida y guarda el JSON del video |
-| `add_route.py` | Copia el recorrido GPS de la Cronología al JSON del video |
-| `data/*.json` | Configuración de un año: textos, viajes, tramos, paradas, resumen y recorrido. Ignorada por git |
-| `examples/example_routes.json` | Ejemplo público; se copia a `data/example.json` |
+| `video.py` | `Video` class: prepares legs, computes the camera, draws each frame and sends it to FFmpeg |
+| `vehicles.py` | Draws car, train, plane and helicopter with the colors of the theme |
+| `basemap.py` | Downloads Natural Earth, draws the base map and the detailed sheets for close-ups |
+| `config.py` | Reads, validates and saves the JSON of the video |
+| `localization.py` | Resolves on-screen texts in the chosen language |
+| `theme.py` | Loads colors and font from `themes/` |
+| `gps.py` | Reads the Timeline, discards GPS jumps and splits the points by trip |
+| `add_route.py` | Copies the GPS points of the Timeline into the JSON of the video |
+| `cities.py` | `(lat, lon)` coordinates of cities |
+| `labels/labels.<language>.json` | On-screen texts |
+| `themes/<name>.json` | Colors and font; whatever is missing comes from `classic` |
+| `data/*.json` | Videos of each person. Ignored by git |
+| `examples/example_routes.json` | Public example; it is copied to `data/example.json` |
 
-Flujo: `Rutas.json` → `add_route.py` → `data/tripsAAAA.json` → `config.read` → `Video._prepare` (remuestreo y tiempos) → `_compute_camera` → `frame(f)` → FFmpeg.
+Flow: `Rutas.json` → `add_route.py` → `data/tripsYYYY.json` → `config.read` → `localize` → `Video._prepare` (resampling and timing) → `_compute_camera` → `frame(f)` → FFmpeg.
 
-Los `viajes_AAAA.py` son el formato anterior: ya nadie los lee y se borrarán cuando se confirme que los videos coinciden.
+The local `viajes_YYYY.py` files are the previous format: nothing reads them and git ignores them.
 
-### Configuración de un viaje
+The fields of the JSON are documented in the README. Not obvious there:
 
-- `start` / `end`: periodo que se lee del GPS y se pinta en la barra de meses. Formato `MM-DDTHH:MM`, hora local.
-- `date`: texto libre que se muestra. No se calcula a partir de `start` / `end`.
-- `legs`: `["car" | "train", salida, llegada]` usa el GPS real; `["car" | "train" | "plane", ciudad, ciudad]` dibuja una curva.
-- `route`: opcional, `[hora ISO, lat, lon]`. Solo cubre de `start` a `end`; si cambian, hay que volver a agregarlo. Sin datos en ningún tramo, se unen las paradas en orden.
-- `stops`: ciudad → lado del rótulo (`R`, `L`, `T`, `B`, `TR`). La ciudad debe existir en `cities.py`.
-- `width`: opcional, grados de longitud visibles; menor es más zoom. Sin él se calcula solo, y un viaje que cabe en `ZOOM_KM` (50 km) se ve de cerca.
-- `seconds`: duración del viaje en el video.
-- `km` y `summary`: se escriben a mano. `summary` admite hasta 4 datos.
-- `icons` (general): opcional, rutas de imagen para `car` y `plane`.
+- `config.read` returns the raw configuration, because `add_route.py` saves it again. Only `Video` calls `localize`.
+- Below `CLOSE_WIDTH` (2 degrees) the base map would look blurry: `basemap.load_details` redraws the area in sharp sheets, kept only while they are needed. The camera first arrives and then zooms in; when leaving, the other way around.
+- The zoom is decided per trip, not per leg, to avoid a dizzying camera. A flight and a city tour go in separate trips.
 
-Por debajo de `CLOSE_WIDTH` (2 grados) el mapa base se vería borroso: `basemap.load_details` redibuja la zona en láminas nítidas. La cámara primero llega y luego se acerca; al salir, al revés.
+## Timeline format
 
-## Formato de la Cronología
+It is exported from the phone. The code has only been tested with an **Android** export, which has `semanticSegments` at the root. Each segment has `startTime`, `endTime` and one of these blocks:
 
-Se exporta desde el teléfono. El código solo se probó con una exportación de **Android**, que tiene `semanticSegments` en la raíz. Cada segmento lleva `startTime`, `endTime` y uno de estos bloques:
+- `timelinePath`: list of `{point, time}`. Main source of the route.
+- `activity`: a movement with `start.latLng`, `end.latLng` and `topCandidate.type`.
+- `visit`: a stay with `topCandidate.placeLocation.latLng` and `hierarchyLevel`. Not used yet.
+- `timelineMemory`: trips detected by Google. Not used yet.
 
-- `timelinePath`: lista de `{point, time}`. Es la fuente principal del recorrido.
-- `activity`: traslado con `start.latLng`, `end.latLng` y `topCandidate.type`.
-- `visit`: estadía con `topCandidate.placeLocation.latLng` y `hierarchyLevel`. El código no la usa todavía.
-- `timelineMemory`: viajes detectados por Google. Tampoco se usa todavía.
+Coordinates are text: `"-12.05°, -77.04°"`. iPhone exports may have another structure; get a sample before supporting them.
 
-Las coordenadas vienen como texto: `"-12.05°, -77.04°"`. Las exportaciones de iPhone pueden tener otra estructura; hay que conseguir una muestra antes de darles soporte.
+## Lessons learned
 
-## Cosas que ya nos hicieron tropezar
+- **Google's transport type is not reliable.** Some flights were marked as car and some trains as ferry. Check speed and distance, and let the person correct it.
+- **The nearest city is not always where they were.** Check the distance between the stop and the route.
+- **Kilometers come out inflated** in long stays, because they add local trips and GPS noise.
+- **Do not animate all the GPS of a long trip.** Local trips fill the video; that is why legs are chosen.
+- **The base map cache depends on the map colors of the theme.** If you change something else in `basemap.py`, delete `cache/basemap-*.npy`. It takes about 250 MB, so only the last one is kept.
+- **Cairo keeps the current point after `show_text`.** Without `new_path()`, the next `arc` draws a stray line.
+- **Nearby labels overlap.** For now it is solved by hand with the side of the label.
+- **`*.json` is ignored by git.** Any new JSON that must be published needs an exception in `.gitignore`.
 
-- **El tipo de transporte de Google no es confiable.** Hubo vuelos marcados como auto y trenes marcados como ferry. Conviene contrastar con velocidad y distancia, y dejar que la persona corrija.
-- **La ciudad más cercana no siempre es donde estuvo.** Un geocodificador inverso rotuló pueblos por los que no se pasó. Comprueba la distancia entre la parada y el recorrido.
-- **Los kilómetros salen inflados** en estadías largas, porque suman trayectos locales y ruido del GPS.
-- **No animes todo el GPS de un viaje largo.** Las idas y vueltas locales llenan el video; por eso se eligen tramos.
-- **El mapa queda en caché con sus colores.** Si cambias `SEA`, `LAND` o `PERU`, o algo de `basemap.py`, borra `cache/basemap.npy`. Ese archivo pesa unos 250 MB.
-- **Cairo conserva el punto actual después de `show_text`.** Sin `new_path()`, el siguiente `arc` dibuja una línea suelta.
-- **Cairo usa alfa premultiplicado** en BGRA; `_load_icon` ya hace la conversión.
-- **Los rótulos cercanos se enciman.** Hoy se resuelve a mano con el lado del rótulo.
+## What is tied to Peru
 
-## Qué está atado a Perú o a una persona
+- `basemap.py`: limits `LON0`, `LON1`, `LAT_N`, `LAT_S` and highlighted country (`ADM0_A3 == "PER"`).
+- `video.py`: opening and closing framing in `_compute_camera`.
+- `gps.py`: fixed `UTC_OFFSET = "-05:00"`, without daylight saving time or zone changes.
+- `cities.py`: fixed catalog. `config.py` rejects places outside the map.
 
-- `basemap.py`: límites `LON0`, `LON1`, `LAT_N`, `LAT_S` y país resaltado (`ADM0_A3 == "PER"`).
-- `video.py`: encuadres de inicio y cierre en `_compute_camera`.
-- `gps.py`: `UTC_OFFSET = "-05:00"` fijo, sin horario de verano ni cambios de zona.
-- `cities.py`: catálogo fijo. Incluye ciudades de Chile, Ecuador, Colombia y Argentina, pero `config.py` rechaza las que quedan fuera del mapa.
-- `data/tripsAAAA.json`: hay que deducir a mano viajes, tramos y paradas. Es la mayor barrera para otras personas.
-- Textos del video en español, repartidos entre la configuración y `video.py`.
+## Proposed roadmap
 
-## Hoja de ruta propuesta
+It is a proposal; confirm the scope before starting each stage.
 
-Es una propuesta; confirma el alcance antes de empezar cada etapa.
+1. **Ready to share (done):** made-up example, tests, clear errors and license.
+2. **Configuration without code (in progress):** JSON with validation, languages, themes and own places are done. Still to decide: TOML for those who write by hand, country, time zone and home city.
+3. **Automatic detection:** a script, and a skill on top of it, that reads the Timeline and proposes trips for the person to review.
+4. **Other countries:** framing, highlighted country and time zones from the configuration.
+5. **More options:** visual styles (flat, 3D, classic, futuristic), 16:9 and 1:1 formats, music, photos.
+6. **Interface:** command line or web. If web, process the JSON on each person's computer.
 
-1. **Base para compartir (hecha):** datos de ejemplo inventados, pruebas de `gps.py`, errores claros y licencia.
-2. **Configuración sin código:** la configuración ya está en JSON con validación. Falta decidir si también se admite TOML para quien escribe a mano, e incluir país, zona horaria, ciudad base, idioma y estilo.
-3. **Detección automática:** un comando que lea el JSON y genere un borrador de configuración a partir de la distancia a la ciudad base, para que la persona solo lo revise.
-4. **Otros países:** encuadre, país resaltado y zonas horarias según la configuración; ciudades desde un catálogo abierto.
-5. **Más opciones:** formatos 16:9 y 1:1, música, fotos y exportación en paralelo.
-6. **Interfaz:** decidir si basta la línea de comandos o conviene una web. Si es web, preferir que el JSON se procese en el equipo de cada persona.
+## Project rules
 
-## Reglas del proyecto
-
-- **Privacidad primero.** La Cronología revela casa, trabajo y rutinas. Nunca subas al repositorio un JSON real, un archivo real de `data/` ni videos personales, y no los uses en pruebas, ejemplos o capturas.
-- `.gitignore` excluye `data/`, `videos/`, `*.json` y `viajes_*.py`. Al agregar ejemplos ficticios, exceptúa solo esos archivos.
-- No envíes ubicaciones a servicios externos sin avisar y pedir permiso.
-- No agregues logos de marcas al repositorio. El contenido de `icons/` está ignorado, salvo `plane.png`.
-- Identificadores, archivos, carpetas y campos del JSON en inglés. Comentarios, mensajes, documentación y textos del video en español.
-- Mantén el estilo visual actual salvo que se pida otro.
-- El mapa es de Natural Earth (dominio público). Parte de las ciudades es de GeoNames (CC BY 4.0, exige atribución). Conserva ambos créditos en el README.
+- **Privacy first.** The Timeline reveals home, work and routines. Never commit a real Timeline, a real file from `data/` or personal videos, and do not use them in tests, examples or screenshots.
+- Do not send locations to external services without warning and asking for permission.
+- No brand logos in the repository. Vehicles are drawn in `vehicles.py`.
+- Code, comments, messages, documentation and JSON fields in English. On-screen texts only in `labels/` or in the JSON of the video, in Spanish by default.
+- Keep the current visual style (`classic` theme) unless asked otherwise.
+- Keep the credits in the README: Natural Earth, GeoNames and OpenStreetMap.

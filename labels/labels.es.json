@@ -1,0 +1,13 @@
+{
+  "title": "Mi {year} en ruta",
+  "subtitle": "{count} viajes",
+  "closing": "Así fue mi {year}",
+  "trip": "VIAJE {number} DE {total}",
+  "distance": "≈ {km} km",
+  "thousands": " ",
+  "month_initials": ["E", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"],
+  "months": ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
+  "date_single": "{day1} {month1}",
+  "date_same_month": "{day1} – {day2} {month1}",
+  "date_range": "{day1} {month1} – {day2} {month2}"
+}

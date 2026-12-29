@@ -1,0 +1,37 @@
+{
+  "font": "Poppins",
+  "map": {
+    "sea": "#0E2634",
+    "land": "#1B3A4A",
+    "border": "#2C5062",
+    "highlight": "#F4EAD7",
+    "region": "#D6C7AC",
+    "river": "#B0D0D4",
+    "lake": "#78B0BE"
+  },
+  "routes": {
+    "car": "#DE4A28",
+    "train": "#DE4A28",
+    "plane": "#187896",
+    "helicopter": "#187896",
+    "past": "#D6A88C",
+    "outline": "#FFFAF0"
+  },
+  "vehicles": {
+    "figure": "#FFFFFF",
+    "border": "#FFFFFF"
+  },
+  "text": {
+    "title": "#F4EAD7",
+    "accent": "#F6BE54",
+    "details": "#BED3DA",
+    "months": "#96B2BC",
+    "place": "#1D2D36",
+    "place_halo": "#F4EAD7"
+  },
+  "timeline": {
+    "track": "#345666",
+    "current": "#DE4A28",
+    "past": "#F6BE54"
+  }
+}

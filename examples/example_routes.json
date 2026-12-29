@@ -1,108 +1,223 @@
 {
   "year": 2026,
-  "title": "León XIV en el Perú",
-  "subtitle": "Noviembre de 2026  ·  recorrido simulado",
-  "closing": "Seis días en el Perú",
+  "language": "es",
+  "theme": "classic",
+  "title": {"es": "León XIV en el Perú", "en": "Leo XIV in Peru"},
+  "subtitle": {"es": "Noviembre de 2026  ·  recorrido simulado", "en": "November 2026  ·  simulated route"},
+  "closing": {"es": "Seis días en el Perú", "en": "Six days in Peru"},
   "summary": [
-    ["6", "días"],
-    ["4", "ciudades"],
-    ["4", "vuelos internos"],
-    ["3 000", "km aprox."]
+    [
+      "6",
+      {"es": "días", "en": "days"}
+    ],
+    [
+      "6",
+      {"es": "regiones", "en": "regions"}
+    ],
+    [
+      "4",
+      {"es": "vuelos en avión", "en": "plane flights"}
+    ],
+    [
+      "2",
+      {"es": "vuelos en helicóptero", "en": "helicopter flights"}
+    ]
   ],
-  "icons": {"plane": "icons/plane.png"},
+  "places": {
+    "Base Aérea del Callao": [-12.022, -77.108],
+    "Palacio de Gobierno": [-12.0449, -77.0298],
+    "Gran Teatro Nacional": [-12.0866, -77.0032],
+    "Nunciatura Apostólica": [-12.071, -77.0413],
+    "Plaza Mayor": [-12.0459, -77.0306],
+    "Basílica Catedral": [-12.0468, -77.0297],
+    "Base Aérea Las Palmas": [-12.1607, -76.999],
+    "Aeropuerto de Chiclayo": [-6.788, -79.8272],
+    "Pampas de Pimentel": [-6.7967, -79.8701],
+    "Santuario N. S. de la Paz": [-6.7906, -79.8693],
+    "USAT": [-6.7606, -79.8633],
+    "Colegio Santo Toribio": [-6.7559, -79.8616],
+    "Catedral de Chiclayo": [-6.7717, -79.8376],
+    "Santa Cruz de Succhabamba": [-6.6266, -78.9442],
+    "Santuario Santo Toribio, Zaña": [-6.9189, -79.582],
+    "Aeropuerto del Cusco": [-13.5363, -71.9382],
+    "Catedral del Cusco": [-13.5163, -71.9779],
+    "Aeropuerto de Pucallpa": [-8.3779, -74.5743],
+    "Malecón Puerto Callao": [-8.3515, -74.5768],
+    "Villa Deportiva Regional": [-8.4007, -74.5587]
+  },
   "trips": [
     {
-      "label": "ETAPA 1 DE 4",
-      "name": "Lima y Callao",
-      "date": "11 – 12 nov",
-      "km": 40,
+      "label": {"es": "DÍA 1 DE 6", "en": "DAY 1 OF 6"},
+      "name": {"es": "Llegada a Lima", "en": "Arrival in Lima"},
       "start": "11-11T17:30",
+      "end": "11-11T22:00",
+      "seconds": 7.5,
+      "legs": [
+        ["car", "11-11T18:00", "11-11T18:12"],
+        ["car", "11-11T19:25", "11-11T19:42"],
+        ["car", "11-11T21:20", "11-11T21:35"]
+      ],
+      "stops": {"Base Aérea del Callao": "TR", "Palacio de Gobierno": "R", "Gran Teatro Nacional": "B", "Nunciatura Apostólica": "L"},
+      "route": [
+        ["2026-11-11T18:00:00-05:00", -12.022, -77.108],
+        ["2026-11-11T18:01:05-05:00", -12.02391, -77.10212],
+        ["2026-11-11T18:02:10-05:00", -12.02678, -77.09826],
+        ["2026-11-11T18:03:16-05:00", -12.02812, -77.09244],
+        ["2026-11-11T18:04:21-05:00", -12.03108, -77.0873],
+        ["2026-11-11T18:05:27-05:00", -12.0331, -77.08205],
+        ["2026-11-11T18:06:32-05:00", -12.03568, -77.07593],
+        ["2026-11-11T18:07:38-05:00", -12.03625, -77.06656],
+        ["2026-11-11T18:08:43-05:00", -12.03939, -77.05663],
+        ["2026-11-11T18:09:49-05:00", -12.0407, -77.04869],
+        ["2026-11-11T18:10:54-05:00", -12.04283, -77.03863],
+        ["2026-11-11T18:12:00-05:00", -12.0449, -77.0298],
+        ["2026-11-11T19:25:00-05:00", -12.0449, -77.0298],
+        ["2026-11-11T19:26:53-05:00", -12.04989, -77.0286],
+        ["2026-11-11T19:28:46-05:00", -12.05253, -77.02651],
+        ["2026-11-11T19:30:40-05:00", -12.05675, -77.02471],
+        ["2026-11-11T19:32:33-05:00", -12.06168, -77.0222],
+        ["2026-11-11T19:34:26-05:00", -12.06617, -77.02061],
+        ["2026-11-11T19:36:20-05:00", -12.07137, -77.01549],
+        ["2026-11-11T19:38:13-05:00", -12.07713, -77.01229],
+        ["2026-11-11T19:40:06-05:00", -12.0809, -77.00735],
+        ["2026-11-11T19:42:00-05:00", -12.0866, -77.0032],
+        ["2026-11-11T21:20:00-05:00", -12.0866, -77.0032],
+        ["2026-11-11T21:21:52-05:00", -12.0872, -77.00937],
+        ["2026-11-11T21:23:45-05:00", -12.08723, -77.01484],
+        ["2026-11-11T21:25:37-05:00", -12.08879, -77.0204],
+        ["2026-11-11T21:27:30-05:00", -12.08857, -77.0257],
+        ["2026-11-11T21:29:22-05:00", -12.08445, -77.02981],
+        ["2026-11-11T21:31:15-05:00", -12.08004, -77.03282],
+        ["2026-11-11T21:33:07-05:00", -12.07544, -77.03731],
+        ["2026-11-11T21:35:00-05:00", -12.071, -77.0413]
+      ]
+    },
+    {
+      "label": {"es": "DÍA 2 DE 6", "en": "DAY 2 OF 6"},
+      "name": {"es": "Centro de Lima", "en": "Downtown Lima"},
+      "start": "11-12T09:00",
       "end": "11-12T22:00",
-      "seconds": 6.5,
+      "seconds": 6,
       "legs": [
-        ["car", "11-11T18:15", "11-11T19:00"],
-        ["car", "11-12T09:00", "11-12T09:30"]
+        ["car", "Nunciatura Apostólica", "Plaza Mayor"],
+        ["car", "Plaza Mayor", "Basílica Catedral"],
+        ["car", "Basílica Catedral", "Nunciatura Apostólica"]
       ],
-      "stops": {"Base Aérea del Callao": "T", "Palacio de Gobierno": "R", "Gran Teatro Nacional": "B"},
-      "route": [
-        ["2026-11-11T18:15:00-05:00", -12.022, -77.108],
-        ["2026-11-11T18:18:27-05:00", -12.02348, -77.10264],
-        ["2026-11-11T18:21:55-05:00", -12.02624, -77.09997],
-        ["2026-11-11T18:25:23-05:00", -12.02698, -77.0947],
-        ["2026-11-11T18:28:50-05:00", -12.02986, -77.09033],
-        ["2026-11-11T18:32:18-05:00", -12.03148, -77.0858],
-        ["2026-11-11T18:35:46-05:00", -12.03399, -77.08282],
-        ["2026-11-11T18:39:13-05:00", -12.03392, -77.07649],
-        ["2026-11-11T18:42:41-05:00", -12.03723, -77.06773],
-        ["2026-11-11T18:46:09-05:00", -12.03811, -77.06161],
-        ["2026-11-11T18:49:36-05:00", -12.04007, -77.05268],
-        ["2026-11-11T18:53:04-05:00", -12.04277, -77.04502],
-        ["2026-11-11T18:56:32-05:00", -12.04464, -77.03808],
-        ["2026-11-11T19:00:00-05:00", -12.0455, -77.03],
-        ["2026-11-12T09:00:00-05:00", -12.0455, -77.03],
-        ["2026-11-12T09:02:43-05:00", -12.0495, -77.03324],
-        ["2026-11-12T09:05:27-05:00", -12.05561, -77.03529],
-        ["2026-11-12T09:08:10-05:00", -12.0606, -77.04021],
-        ["2026-11-12T09:10:54-05:00", -12.06601, -77.04204],
-        ["2026-11-12T09:13:38-05:00", -12.07217, -77.04643],
-        ["2026-11-12T09:16:21-05:00", -12.07422, -77.0431],
-        ["2026-11-12T09:19:05-05:00", -12.07809, -77.03552],
-        ["2026-11-12T09:21:49-05:00", -12.08027, -77.02697],
-        ["2026-11-12T09:24:32-05:00", -12.08183, -77.02091],
-        ["2026-11-12T09:27:16-05:00", -12.0833, -77.01321],
-        ["2026-11-12T09:30:00-05:00", -12.0863, -77.0045]
-      ]
+      "stops": {"Nunciatura Apostólica": "B", "Plaza Mayor": "L", "Basílica Catedral": "R"}
     },
     {
-      "label": "ETAPA 2 DE 4",
-      "name": "Chiclayo y Pimentel",
-      "date": "13 – 14 nov",
-      "km": 680,
+      "label": {"es": "DÍA 3 DE 6", "en": "DAY 3 OF 6"},
+      "name": {"es": "Vuelo a Chiclayo", "en": "Flight to Chiclayo"},
       "start": "11-13T07:40",
-      "end": "11-14T20:00",
-      "width": 6.5,
-      "seconds": 5,
+      "end": "11-13T09:10",
+      "seconds": 3.6,
       "legs": [
-        ["plane", "Lima", "Chiclayo"],
-        ["car", "11-13T16:00", "11-13T16:30"]
+        ["plane", "Lima", "Chiclayo"]
       ],
-      "stops": {"Lima": "R", "Chiclayo": "R"},
-      "route": [
-        ["2026-11-13T16:00:00-05:00", -6.77, -79.84],
-        ["2026-11-13T16:02:43-05:00", -6.77539, -79.84825],
-        ["2026-11-13T16:05:27-05:00", -6.78096, -79.8541],
-        ["2026-11-13T16:08:10-05:00", -6.78628, -79.86193],
-        ["2026-11-13T16:10:54-05:00", -6.79185, -79.86924],
-        ["2026-11-13T16:13:38-05:00", -6.79704, -79.87734],
-        ["2026-11-13T16:16:21-05:00", -6.80338, -79.88554],
-        ["2026-11-13T16:19:05-05:00", -6.80908, -79.89367],
-        ["2026-11-13T16:21:49-05:00", -6.81763, -79.9054],
-        ["2026-11-13T16:24:32-05:00", -6.82274, -79.91419],
-        ["2026-11-13T16:27:16-05:00", -6.83102, -79.92369],
-        ["2026-11-13T16:30:00-05:00", -6.8365, -79.934]
-      ]
+      "stops": {"Lima": "R", "Chiclayo": "R"}
     },
     {
-      "label": "ETAPA 3 DE 4",
-      "name": "Cusco y Pucallpa",
-      "date": "15 nov",
-      "km": 2260,
-      "start": "11-15T07:50",
-      "end": "11-15T20:20",
-      "width": 12,
+      "label": {"es": "DÍA 3 DE 6", "en": "DAY 3 OF 6"},
+      "name": {"es": "Chiclayo y Pimentel", "en": "Chiclayo and Pimentel"},
+      "start": "11-13T09:10",
+      "end": "11-13T21:00",
       "seconds": 8,
       "legs": [
-        ["plane", "Chiclayo", "Cusco"],
-        ["plane", "Cusco", "Pucallpa"],
-        ["plane", "Pucallpa", "Lima"]
+        ["car", "Aeropuerto de Chiclayo", "Pampas de Pimentel"],
+        ["car", "Pampas de Pimentel", "Santuario N. S. de la Paz"],
+        ["car", "Santuario N. S. de la Paz", "USAT"],
+        ["car", "USAT", "Colegio Santo Toribio"]
       ],
-      "stops": {"Chiclayo": "R", "Cusco": "R", "Pucallpa": "R", "Lima": "L"}
+      "stops": {"Aeropuerto de Chiclayo": "B", "Pampas de Pimentel": "B", "Santuario N. S. de la Paz": "TR", "USAT": "R", "Colegio Santo Toribio": "T"}
     },
     {
-      "label": "ETAPA 4 DE 4",
-      "name": "Despedida en el Callao",
-      "date": "16 nov",
-      "km": 20,
+      "label": {"es": "DÍA 4 DE 6", "en": "DAY 4 OF 6"},
+      "name": {"es": "Santa Cruz en helicóptero", "en": "Santa Cruz by helicopter"},
+      "start": "11-14T08:00",
+      "end": "11-14T14:00",
+      "width": 3,
+      "seconds": 6,
+      "legs": [
+        ["car", "Catedral de Chiclayo", "Aeropuerto de Chiclayo"],
+        ["helicopter", "Aeropuerto de Chiclayo", "Santa Cruz de Succhabamba"],
+        ["helicopter", "Santa Cruz de Succhabamba", "Aeropuerto de Chiclayo"]
+      ],
+      "stops": {"Chiclayo": "T", "Santa Cruz de Succhabamba": "T"}
+    },
+    {
+      "label": {"es": "DÍA 4 DE 6", "en": "DAY 4 OF 6"},
+      "name": {"es": "Santuario en Zaña", "en": "Shrine in Zaña"},
+      "start": "11-14T16:00",
+      "end": "11-14T20:00",
+      "seconds": 4.5,
+      "legs": [
+        ["car", "Aeropuerto de Chiclayo", "Santuario Santo Toribio, Zaña"]
+      ],
+      "stops": {"Aeropuerto de Chiclayo": "TR", "Santuario Santo Toribio, Zaña": "B"}
+    },
+    {
+      "label": {"es": "DÍA 5 DE 6", "en": "DAY 5 OF 6"},
+      "name": {"es": "Vuelo al Cusco", "en": "Flight to Cusco"},
+      "start": "11-15T07:50",
+      "end": "11-15T10:00",
+      "width": 9,
+      "seconds": 3.8,
+      "legs": [
+        ["plane", "Chiclayo", "Cusco"]
+      ],
+      "stops": {"Chiclayo": "R", "Cusco": "L"}
+    },
+    {
+      "label": {"es": "DÍA 5 DE 6", "en": "DAY 5 OF 6"},
+      "name": "Cusco",
+      "start": "11-15T10:00",
+      "end": "11-15T13:05",
+      "seconds": 6.5,
+      "legs": [
+        ["car", "Aeropuerto del Cusco", "Saqsaywaman"],
+        ["car", "Saqsaywaman", "Catedral del Cusco"],
+        ["car", "Catedral del Cusco", "Aeropuerto del Cusco"]
+      ],
+      "stops": {"Aeropuerto del Cusco": "L", "Saqsaywaman": "T", "Catedral del Cusco": "B"}
+    },
+    {
+      "label": {"es": "DÍA 5 DE 6", "en": "DAY 5 OF 6"},
+      "name": {"es": "Vuelo a Pucallpa", "en": "Flight to Pucallpa"},
+      "start": "11-15T13:05",
+      "end": "11-15T14:30",
+      "seconds": 3.6,
+      "legs": [
+        ["plane", "Cusco", "Pucallpa"]
+      ],
+      "stops": {"Cusco": "L", "Pucallpa": "R"}
+    },
+    {
+      "label": {"es": "DÍA 5 DE 6", "en": "DAY 5 OF 6"},
+      "name": "Pucallpa",
+      "start": "11-15T14:30",
+      "end": "11-15T19:05",
+      "seconds": 6.5,
+      "legs": [
+        ["car", "Aeropuerto de Pucallpa", "Malecón Puerto Callao"],
+        ["car", "Malecón Puerto Callao", "Villa Deportiva Regional"],
+        ["car", "Villa Deportiva Regional", "Aeropuerto de Pucallpa"]
+      ],
+      "stops": {"Aeropuerto de Pucallpa": "L", "Malecón Puerto Callao": "T", "Villa Deportiva Regional": "B"}
+    },
+    {
+      "label": {"es": "DÍA 5 DE 6", "en": "DAY 5 OF 6"},
+      "name": {"es": "Regreso a Lima", "en": "Back to Lima"},
+      "start": "11-15T19:05",
+      "end": "11-15T20:20",
+      "seconds": 3.6,
+      "legs": [
+        ["plane", "Pucallpa", "Lima"]
+      ],
+      "stops": {"Pucallpa": "R", "Lima": "R"}
+    },
+    {
+      "label": {"es": "DÍA 6 DE 6", "en": "DAY 6 OF 6"},
+      "name": {"es": "Despedida", "en": "Farewell"},
       "start": "11-16T08:30",
       "end": "11-16T13:45",
       "seconds": 5,

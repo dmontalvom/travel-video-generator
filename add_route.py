@@ -1,31 +1,32 @@
-"""Copia el recorrido GPS de la Cronología al JSON del video.
+"""Extracts the GPS points of each trip from the Google Timeline into the video's JSON.
 
     python add_route.py data/trips2026.json Rutas.json
 
-Solo hace falta una vez: después, video.py ya no necesita la Cronología. Repítelo si
-cambias 'start' o 'end' de un viaje, porque solo se guarda lo que ocurrió entre ambos.
+It is only needed once: after that, video.py no longer needs the Timeline. Run it again if
+you change the 'start' or 'end' of a trip, because only what happened between them is stored.
 """
 import argparse
 import sys
 
 import config
-from gps import DataError, to_route, read_trips
+from gps import DataError, read_trips, to_route
 
 
 def add_route_to(config_path, timeline_path):
     cfg = config.read(config_path)
-    for v, points in zip(cfg["trips"], read_trips(timeline_path, cfg["year"], cfg["trips"])):
+    routes = read_trips(timeline_path, cfg["year"], cfg["trips"])
+    for i, (v, points) in enumerate(zip(cfg["trips"], routes), 1):
         v.pop("route", None)
         if points:
             v["route"] = to_route(points)
-        print(f"{v['name']}: {len(points)} puntos")
+        print(f"Trip {i}: {len(points)} points")
     config.save(cfg, config_path)
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("config", help="JSON del video, por ejemplo data/trips2026.json")
-    ap.add_argument("timeline", help="Cronología exportada de Google Maps")
+    ap.add_argument("config", help="JSON of the video, for example data/trips2026.json")
+    ap.add_argument("timeline", help="Timeline exported from Google Maps")
     op = ap.parse_args()
     try:
         add_route_to(op.config, op.timeline)

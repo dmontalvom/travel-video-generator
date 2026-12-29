@@ -1,22 +1,22 @@
-# Viajes en ruta
+# Travel video generator
 
-Genera un video vertical (1080 × 1920) que anima tus viajes del año sobre un mapa. Puede usar el recorrido real de tu Cronología de Google Maps o dibujar líneas entre ciudades.
+Creates a vertical video (1080 × 1920) that animates your trips of the year on a map. It can follow the real route from your Google Maps Timeline or draw lines between places.
 
-Por ahora el mapa cubre Perú y sus alrededores.
+For now, the map covers Peru and its surroundings. On-screen texts are available in Spanish and English.
 
-## Requisitos
+## Requirements
 
-Python 3.10 o superior, FFmpeg y Cairo.
+Python 3.10 or later, FFmpeg and Cairo.
 
-| Sistema | Instalación |
+| System | Installation |
 | --- | --- |
-| Linux (Ubuntu o Debian) | `sudo apt install python3 python3-venv ffmpeg libcairo2` |
+| Linux (Ubuntu or Debian) | `sudo apt install python3 python3-venv ffmpeg libcairo2` |
 | macOS ([Homebrew](https://brew.sh)) | `brew install python ffmpeg cairo` |
-| Windows | Instala [WSL](https://learn.microsoft.com/es-es/windows/wsl/install) con `wsl --install`, abre Ubuntu y usa el comando de Linux |
+| Windows | Install [WSL](https://learn.microsoft.com/windows/wsl/install) with `wsl --install`, open Ubuntu and use the Linux command |
 
-La fuente [Poppins](https://fonts.google.com/specimen/Poppins) es opcional, pero recomendable: sin ella se usa la del sistema y algún símbolo, como «≈», puede verse como un cuadro.
+The [Poppins](https://fonts.google.com/specimen/Poppins) font is optional but recommended: without it the system font is used, and some symbols, such as "≈", may look like a box.
 
-## Instalación
+## Installation
 
 ```bash
 python3 -m venv .venv
@@ -24,98 +24,104 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Prueba con el ejemplo
+## Try the example
 
 ```bash
 cp examples/example_routes.json data/example.json
 python video.py data/example.json
 ```
 
-El video queda en `videos/example.mp4`. La primera vez se descarga el mapa, unos 50 MB, y se guarda en `cache/`.
+The video is saved to `videos/example.mp4`. The first run downloads the map, about 50 MB, and stores it in `cache/`.
 
-Para revisar un solo cuadro sin exportar todo, por ejemplo el del segundo 15:
+To check a single frame without exporting everything, for example the one at second 15:
 
 ```bash
-python video.py data/example.json --preview 15   # crea videos/preview.png
+python video.py data/example.json --preview 15   # creates videos/preview.png
 ```
 
-El ejemplo simula la visita del papa León XIV al Perú en noviembre de 2026. Las fechas y ciudades son públicas; los recorridos por tierra son inventados y los lugares de Lima, aproximados.
+The example simulates the visit of Pope Leo XIV to Peru in November 2026. Dates and places are public; the exact routes are made up and some coordinates are approximate. Change `"language"` to `"en"` to see it in English.
 
-## Usa tus propios viajes
+## Use your own trips
 
-1. Copia el ejemplo como `data/trips2026.json` y edita los textos, viajes, tramos y paradas.
-2. Si quieres el recorrido real, exporta tu Cronología desde el teléfono Android y extrae sus puntos GPS:
+1. Copy the example as `data/trips2026.json` and edit its trips, legs and stops.
+2. If you want the real route, export your Timeline from your Android phone and extract its GPS points:
 
    ```bash
    python add_route.py data/trips2026.json Rutas.json
    ```
 
-   `add_route.py` solo sirve para eso: toma de `Rutas.json` los puntos entre `start` y `end` de cada viaje y los guarda en tu JSON. Después ya no necesitas `Rutas.json`.
-3. Genera el video con `python video.py data/trips2026.json`.
+   That is all `add_route.py` does: it takes the points between the `start` and `end` of each trip from the Timeline and stores them in your JSON. After that you no longer need the Timeline.
+3. Create the video with `python video.py data/trips2026.json`.
 
-### Campos generales
+### General fields
 
-| Campo | Qué es |
+| Field | What it is |
 | --- | --- |
-| `year` | Año del video |
-| `title`, `subtitle`, `closing` | Textos del inicio y del cierre |
-| `summary` | Hasta 4 datos finales, como `["7", "viajes"]` |
-| `icons` | Opcional: imágenes para `car` y `plane` |
-| `trips` | Lista de viajes |
+| `year`, `trips` | Year of the video and list of trips |
+| `language` | Optional: `es` (default) or `en` |
+| `theme` | Optional: name of a file in `themes/`; `classic` by default |
+| `title`, `subtitle`, `closing` | Optional: texts for the beginning and the end |
+| `summary` | Optional: up to 4 final figures, such as `["7", "viajes"]` |
+| `places` | Optional: your own places, such as `{"Home": [-12.05, -77.04]}` |
 
-### Campos de cada viaje
+### Fields of each trip
 
-| Campo | Qué es |
+| Field | What it is |
 | --- | --- |
-| `label`, `name`, `date`, `km` | Lo que se muestra arriba; se escriben a mano |
-| `start`, `end` | Periodo del viaje, como `MM-DDTHH:MM` en hora de Perú |
-| `width` | Opcional: grados de longitud visibles; menos es más zoom |
-| `seconds` | Duración en el video |
-| `legs` | Tramos: `["car", salida, llegada]`; ver abajo |
-| `stops` | Ciudad y lado del rótulo: `R` derecha, `L` izquierda, `T` arriba, `B` abajo, `TR` arriba a la derecha |
-| `route` | Opcional: puntos GPS que agrega `add_route.py` |
+| `name` | Title of the trip |
+| `label`, `date` | Optional: by default, "TRIP 1 OF 7" and the dates between `start` and `end` |
+| `km` | Optional: distance to show |
+| `start`, `end` | Period of the trip, as `MM-DDTHH:MM` in Peru time |
+| `seconds` | Duration in the video |
+| `width` | Optional: visible degrees of longitude; less means closer |
+| `legs` | `[transport, departure, arrival]`; see below |
+| `stops` | Place and side of its label: `R` right, `L` left, `T` top, `B` bottom, `TR` top right |
+| `route` | Optional: GPS points added by `add_route.py` |
 
-El transporte de un tramo es `car`, `train` o `plane`:
+The transport of a leg is `car`, `train`, `plane` or `helicopter`:
 
-- **Entre dos horas** (`["car", "01-04T12:56", "01-04T14:39"]`): sigue el recorrido GPS. Solo para auto y tren.
-- **Entre dos ciudades** (`["plane", "Lima", "Cusco"]`): dibuja un arco. No necesita GPS.
+- **Between two times** (`["car", "01-04T12:56", "01-04T14:39"]`): follows the GPS route. Only for car and train.
+- **Between two places** (`["plane", "Lima", "Cusco"]`): draws an arc. It needs no GPS.
 
-Si ningún tramo de un viaje tiene datos, se unen sus paradas con líneas, en el orden en que están escritas. Las ciudades disponibles están en `cities.py`.
+If no leg of a trip has data, its stops are joined with lines, in the order in which they are written. Places come from `cities.py` or from `places`.
 
-Sin `width`, el encuadre se calcula solo, y un viaje que cabe en 50 km se muestra de cerca.
+Without `width`, the framing is automatic, and a trip that fits in 50 km is shown up close.
 
-Cada punto de `route` lleva su fecha. Si cambias las fechas de `start`, `end` o `legs`, los puntos deben coincidir con ellas; para cambiar solo lo que se lee en pantalla, edita `date`.
+Each point in `route` has its own date. If you change the dates in `start`, `end` or `legs`, the points must match them; to change only what is shown on screen, edit `date`.
 
-### Íconos
+### Languages
+
+The texts of the video are in `labels/labels.<language>.json`. To add a language, copy one of those files and translate it. Your own texts can also have one version per language:
 
 ```json
-"icons": {"car": "icons/car.png", "plane": "icons/plane.png"}
+"title": {"es": "Mi año en ruta", "en": "My year on the road"}
 ```
 
-Usa imágenes de hasta 256 px por lado y 200 KB, mejor con fondo transparente. La del avión debe mirar a la derecha, porque gira según el rumbo. Sin `icons` se dibujan figuras genéricas.
+### Colors
 
-Los colores y la fuente se cambian en `style.py`; si cambias los del mapa, borra `cache/basemap.npy`.
+Copy `themes/classic.json` as `themes/my_theme.json`, change what you want and set `"theme": "my_theme"`. You can delete the fields you do not change: they are taken from `classic`. Vehicles are drawn with the color of their route.
 
-## Pruebas
+## Tests
 
 ```bash
 pip install pytest
 pytest
 ```
 
-## Privacidad
+## Privacy
 
-Tu Cronología revela dónde vives, trabajas y qué rutinas tienes. Todo se procesa en tu equipo, y git ignora el contenido de `data/` y `videos/`. No publiques esos archivos.
+Your Timeline reveals where you live, where you work and what your routines are. Everything is processed on your computer, and git ignores the contents of `data/` and `videos/`. Do not publish those files.
 
-## Pendientes
+## To do
 
-- [ ] Admitir la Cronología exportada desde iPhone.
-- [ ] Sugerir los segundos de cada viaje según su cantidad de tramos.
-- [ ] Detectar los viajes automáticamente a partir de la Cronología.
-- [ ] Ampliar el mapa a otros países. Ya hay ciudades de Chile, Ecuador, Colombia y Argentina, pero las que quedan fuera del mapa todavía no se pueden usar.
+- [ ] Support the Timeline exported from iPhone.
+- [ ] Suggest the seconds of each trip according to its number of legs.
+- [ ] Detect trips automatically from the Timeline.
+- [ ] Extend the map to other countries. Cities in Chile, Ecuador, Colombia and Argentina are already included, but the ones outside the map cannot be used yet.
+- [ ] Visual styles for vehicles and video: flat, 3D, classic, futuristic.
 
-## Créditos y licencia
+## Credits and license
 
-Mapa: [Natural Earth](https://www.naturalearthdata.com), dominio público. Parte de las ciudades: [GeoNames](https://www.geonames.org), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Map: [Natural Earth](https://www.naturalearthdata.com), public domain. Some of the cities: [GeoNames](https://www.geonames.org), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Some places in the example: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
 
-Código bajo licencia [MIT](LICENSE).
+Code under the [MIT](LICENSE) license.

@@ -1,10 +1,10 @@
-"""Coordenadas (latitud, longitud) de los lugares que se rotulan en el mapa.
+"""Coordinates (latitude, longitude) of the places labeled on the map.
 
-El nombre es el rótulo que sale en el video, así que no puede repetirse. El mapa base
-todavía cubre solo Perú y sus alrededores (límites en basemap.py): config.py rechaza
-las ciudades que quedan fuera.
+The name is the label shown in the video, so it cannot be repeated. The base map only covers
+Peru and its surroundings for now (limits in basemap.py): config.py rejects cities outside it.
+Places that are not cities go in "places", in the video's JSON.
 
-Desde "capitales de provincia" en adelante, los datos son de GeoNames (CC BY 4.0), salvo "Lima de cerca".
+From "province capitals" on, the data comes from GeoNames (CC BY 4.0).
 """
 
 CITIES = {
@@ -60,7 +60,7 @@ CITIES = {
     "Urubamba": (-13.306, -72.116),
     "Villa Rica": (-10.738, -75.27),
 
-    # Perú: capitales de provincia y otros lugares
+    # Peru: province capitals and other places
     "Acobamba": (-12.8667, -74.5667),
     "Acomayo": (-13.9167, -71.6811),
     "Aguaytía": (-9.0378, -75.5091),
@@ -227,12 +227,6 @@ CITIES = {
     "Yurimaguas": (-5.9018, -76.1223),
     "Zarumilla": (-3.5031, -80.2731),
     "Zorritos": (-3.6805, -80.6782),
-
-    # Lima de cerca (coordenadas aproximadas)
-    "Base Aérea del Callao": (-12.022, -77.108),
-    "Base Aérea Las Palmas": (-12.16, -76.999),
-    "Gran Teatro Nacional": (-12.0865, -77.004),
-    "Palacio de Gobierno": (-12.0455, -77.03),
 
     # Chile
     "Antofagasta": (-23.6509, -70.3975),

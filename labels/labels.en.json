@@ -1,0 +1,13 @@
+{
+  "title": "My {year} on the road",
+  "subtitle": "{count} trips",
+  "closing": "That was my {year}",
+  "trip": "TRIP {number} OF {total}",
+  "distance": "≈ {km} km",
+  "thousands": ",",
+  "month_initials": ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"],
+  "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  "date_single": "{month1} {day1}",
+  "date_same_month": "{month1} {day1} – {day2}",
+  "date_range": "{month1} {day1} – {month2} {day2}"
+}
