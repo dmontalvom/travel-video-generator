@@ -31,6 +31,7 @@
     "Plaza Mayor": [-12.0459, -77.0306],
     "Basílica Catedral": [-12.0468, -77.0297],
     "Base Aérea Las Palmas": [-12.1607, -76.999],
+    "Estadio Monumental": [-12.0556, -76.9353],
     "Aeropuerto de Chiclayo": [-6.788, -79.8272],
     "Pampas de Pimentel": [-6.7967, -79.8701],
     "Santuario N. S. de la Paz": [-6.7906, -79.8693],
@@ -96,7 +97,7 @@
       "label": {"es": "DÍA 2 DE 6", "en": "DAY 2 OF 6"},
       "name": {"es": "Centro de Lima", "en": "Downtown Lima"},
       "start": "11-12T09:00",
-      "end": "11-12T22:00",
+      "end": "11-12T17:00",
       "seconds": 6,
       "legs": [
         ["car", "Nunciatura Apostólica", "Plaza Mayor"],
@@ -104,6 +105,19 @@
         ["car", "Basílica Catedral", "Nunciatura Apostólica"]
       ],
       "stops": {"Nunciatura Apostólica": "B", "Plaza Mayor": "L", "Basílica Catedral": "R"}
+    },
+    {
+      "label": {"es": "DÍA 2 DE 6", "en": "DAY 2 OF 6"},
+      "name": {"es": "Vigilia con jóvenes", "en": "Youth vigil"},
+      "start": "11-12T17:30",
+      "end": "11-12T21:00",
+      "width": 0.27,
+      "seconds": 5,
+      "legs": [
+        ["car", "Nunciatura Apostólica", "Estadio Monumental"],
+        ["car", "Estadio Monumental", "Nunciatura Apostólica"]
+      ],
+      "stops": {"Nunciatura Apostólica": "B", "Estadio Monumental": "T"}
     },
     {
       "label": {"es": "DÍA 3 DE 6", "en": "DAY 3 OF 6"},

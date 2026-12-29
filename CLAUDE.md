@@ -37,8 +37,6 @@ Check visual changes with `--preview` at several seconds before exporting: a 67 
 
 Flow: `Rutas.json` → `add_route.py` → `data/tripsYYYY.json` → `config.read` → `localize` → `Video._prepare` (resampling and timing) → `_compute_camera` → `frame(f)` → FFmpeg.
 
-The local `viajes_YYYY.py` files are the previous format: nothing reads them and git ignores them.
-
 The fields of the JSON are documented in the README. Not obvious there:
 
 - `config.read` returns the raw configuration, because `add_route.py` saves it again. Only `Video` calls `localize`.
@@ -79,7 +77,7 @@ Coordinates are text: `"-12.05°, -77.04°"`. iPhone exports may have another st
 It is a proposal; confirm the scope before starting each stage.
 
 1. **Ready to share (done):** made-up example, tests, clear errors and license.
-2. **Configuration without code (in progress):** JSON with validation, languages, themes and own places are done. Still to decide: TOML for those who write by hand, country, time zone and home city.
+2. **Configuration without code (in progress):** JSON with validation, languages, themes and own places are done. JSON is the only format for now (TOML was discarded). Still to decide: country, time zone and home city.
 3. **Automatic detection:** a script, and a skill on top of it, that reads the Timeline and proposes trips for the person to review.
 4. **Other countries:** framing, highlighted country and time zones from the configuration.
 5. **More options:** visual styles (flat, 3D, classic, futuristic), 16:9 and 1:1 formats, music, photos.

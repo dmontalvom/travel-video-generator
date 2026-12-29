@@ -24,6 +24,8 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+Run `source .venv/bin/activate` again in every new terminal. If you see `ModuleNotFoundError: No module named 'cairocffi'`, the environment is not active.
+
 ## Try the example
 
 ```bash
